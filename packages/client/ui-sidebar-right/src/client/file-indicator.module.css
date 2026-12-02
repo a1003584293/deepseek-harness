@@ -24,11 +24,16 @@
   font: inherit;
   font-size: 12px;
   cursor: pointer;
+  corner-shape: round;
 }
+
+@media (hover: hover) {
 
 .chip:hover {
   border-color: var(--dsw-alias-border-l1);
   color: var(--dsw-alias-label-primary);
+}
+
 }
 
 .name {

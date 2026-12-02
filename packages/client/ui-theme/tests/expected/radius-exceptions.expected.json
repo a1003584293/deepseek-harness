@@ -1,4 +1,7 @@
 {
+  "ui-account-notifications/src/client/AccountNotifications.module.css": [
+    ".card: border-radius: 16px"
+  ],
   "ui-deliverables/src/client/ChangedFiles.module.css": [
     ".tile: border-radius: 10px"
   ],
@@ -27,9 +30,6 @@
   ],
   "ui-schedule/src/client/ScheduleCreateCard.module.css": [
     ".leading: border-radius: 10px"
-  ],
-  "ui-account-notifications/src/client/AccountNotifications.module.css": [
-    ".card: border-radius: 16px"
   ],
   "ui-settings-account/src/client/DesktopOnboarding.module.css": [
     ".card: border-radius: 32px",

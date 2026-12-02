@@ -1,4 +1,4 @@
-import { IconCloseOutlineRegular, writeClipboard } from '@deepseek-ai/dsh-client-ui-primitives'
+import { IconCloseOutlineRegular, writeClipboard } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { ShortcutCommandId } from '@deepseek-ai/dsh-client-shortcuts/client'
 import { fileLeafName, fileStem } from './file-name.ts'
 import { resolveWorkspacePath } from '@deepseek-ai/dsh-util-workspace-path'
@@ -52,7 +52,7 @@ import { en, ja, es, fr, de, ru, pt, zh } from './locales.ts'
 import { GUIDE_ID, guideDefinition } from './tabs/guide/definition.ts'
 import { createGuidePins } from './tabs/guide/guide-pins.ts'
 import { guideTabInfoFactory, tabInfoFactory } from './tab-info.ts'
-import type { TabId } from '@deepseek-ai/dsh-client-ui-dockkit'
+import type { TabId } from '@deepseek-ai/dsh-client-ui-dockkit/client'
 import { defaultSeed } from './contract/seed.ts'
 import { FileIndicator, type FileIndicatorInjected } from './file-indicator.tsx'
 
@@ -80,7 +80,7 @@ export type {
   SidebarRightTabParams, SidebarRightTabParamsFor, SidebarRightTabParamsMap,
 } from './contract/params.ts'
 // The layout ids and rectangle the navigation face takes, so a caller needs no import from the kit.
-export type { FloatRect, PaneId, TabId, TabRecord } from '@deepseek-ai/dsh-client-ui-dockkit'
+export type { FloatRect, PaneId, TabId, TabRecord } from '@deepseek-ai/dsh-client-ui-dockkit/client'
 export type { PinResource, SidebarRightNavigator, TabOccurrence, SidebarRightOccurrenceId } from './tab-domain.ts'
 export type { SidebarRightKey } from './locales.ts'
 export type { OpenContentIntent } from './stores.ts'
@@ -89,8 +89,11 @@ export type { SidebarRightOpenTab } from './tab-inventory.ts'
 /** This package's copy namespace. */
 const NS = 'sidebarRight'
 
-/** Required browser services: the slot registry, the frame's panel actions, copy, and the resource model. */
-export const inject = ['contextMenus', 'slots', 'layout', 'locale', 'resources', 'sessions', 'uiSession', 'shortcuts']
+/**
+ * Required browser services: the slot registry, the frame's panel actions, copy, the resource model, and the
+ * `uiResponsive` owner of the expand button's `useMobile` prop.
+ */
+export const inject = ['contextMenus', 'slots', 'layout', 'locale', 'resources', 'sessions', 'uiSession', 'shortcuts', 'uiResponsive']
 
 declare module '@deepseek-ai/cordis' {
   interface Context {

@@ -37,7 +37,7 @@
   flex: none;
   align-items: center;
   height: 24px;
-  border-radius: 5px;
+  border-radius: var(--dsw-radius-xs);
 }
 
 .tab[data-active] {
@@ -69,16 +69,20 @@
   border-radius: 4px;
 }
 
+@media (hover: hover) {
+
 .closeTab:hover,
 .add:hover {
   background: var(--dsw-alias-bg-l3, var(--dsw-alias-bg-l2));
+}
+
 }
 
 .add {
   justify-content: center;
   width: 24px;
   margin-left: 4px;
-  border-radius: 5px;
+  border-radius: var(--dsw-radius-xs);
 }
 
 .prompt {

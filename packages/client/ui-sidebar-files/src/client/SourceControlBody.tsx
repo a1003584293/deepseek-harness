@@ -8,10 +8,10 @@
  */
 import { Component, useCallback, useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import type { InjectFace, PropsLocale, PropsRenderFactories, PropsRuntime, PropsStore } from '@deepseek-ai/dsh-client-ui-slots'
+import type { InjectFace, PropsLocale, PropsRenderFactories, PropsRuntime, PropsStore } from '@deepseek-ai/dsh-client-ui-slots/client'
 import {
   IconBranchOutlineRegular, IconRefreshOutlineRegular,
-} from '@deepseek-ai/dsh-client-ui-primitives'
+} from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { GitDiffScope, GitDiffValue, GitStatusEntry, GitStatusValue } from '@deepseek-ai/dsh-api-workspace-files'
 import type { ObservableSnapshot } from '@deepseek-ai/dsh-client-store'
 import type { SidebarRightTabDefinition } from '@deepseek-ai/dsh-client-ui-sidebar-right/client'

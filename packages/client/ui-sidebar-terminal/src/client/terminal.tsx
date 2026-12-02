@@ -6,14 +6,14 @@ import {
 } from 'react'
 import { Terminal } from '@xterm/xterm'
 import { FitAddon } from '@xterm/addon-fit'
-import { Button, IconPlusOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives'
+import { Button, IconPlusOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { TerminalViewState, TerminalView } from '@deepseek-ai/dsh-api-terminal-controller/client'
-import type { HostObservable, InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots'
+import type { HostObservable, InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import type { WebTerminalId } from '@deepseek-ai/dsh-api-terminal-controller/types'
 import type { ThemeSnapshot } from '@deepseek-ai/dsh-client-ui-theme/client'
 import type { ShortcutPlatform } from '@deepseek-ai/dsh-client-shortcuts/client'
-import type { TerminalBodyInjected } from './face.ts'
+import type { TerminalInjected } from './face.ts'
 import type {} from './locales.ts'
 import '@xterm/xterm/css/xterm.css'
 import css from './terminal.module.css'
@@ -22,7 +22,7 @@ import { TerminalTheme } from './terminal-theme.ts'
 import { observeTerminalCursor } from './terminal-cursor.ts'
 
 /** Standard sidebar owner share plus terminal model and localized copy. */
-export type TerminalBodyProps = PropsRuntime<'sidebar.right.pane.tab'> & PropsLocale<'sidebarTerminal'> & InjectFace<TerminalBodyInjected>
+export type TerminalBodyProps = PropsRuntime<'sidebar.right.pane.tab'> & PropsLocale<'sidebarTerminal'> & InjectFace<TerminalInjected>
 
 /** Copy seat shared by the terminal surfaces. */
 type TerminalCopy = PropsLocale<'sidebarTerminal'>['t']
@@ -122,14 +122,14 @@ export function TerminalScreen({ state, model, tabKey, visible, label, theme, cw
   label: string
   theme: ThemeSnapshot
   cwd: string | undefined
-  openSelectionMenu: TerminalBodyInjected['openSelectionMenu']
-  registerSelectionReader: TerminalBodyInjected['registerSelectionReader']
+  openSelectionMenu: TerminalInjected['openSelectionMenu']
+  registerSelectionReader: TerminalInjected['registerSelectionReader']
   platform: ShortcutPlatform
 }): ReactNode {
   const element = useRef<HTMLDivElement>(null)
-  const terminal = useRef<Terminal>()
-  const fit = useRef<FitAddon>()
-  const colors = useRef<TerminalTheme>()
+  const terminal = useRef<Terminal>(undefined)
+  const fit = useRef<FitAddon>(undefined)
+  const colors = useRef<TerminalTheme>(undefined)
   const lastRevision = useRef(0)
   const fontFamily = terminalFontFamily(theme.fontFamilies.terminal)
   const fontSize = theme.fontSizes.terminal
@@ -316,8 +316,8 @@ function contentIdOf(sessionId: SessionId, key: string): string {
 }
 
 /** Empty selection hooks: the bottom dock offers neither the menu nor the pin gesture. */
-const noSelectionMenu: TerminalBodyInjected['openSelectionMenu'] = () => {}
-const noSelectionReader: TerminalBodyInjected['registerSelectionReader'] = () => () => {}
+const noSelectionMenu: TerminalInjected['openSelectionMenu'] = () => {}
+const noSelectionReader: TerminalInjected['registerSelectionReader'] = () => () => {}
 
 /**
  * One bottom occurrence. Its emulator stays mounted while the dock is hidden or

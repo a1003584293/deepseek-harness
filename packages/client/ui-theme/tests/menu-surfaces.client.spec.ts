@@ -67,6 +67,9 @@ describe('shared menu material', () => {
       .map(role => `${relative(packages, file).replaceAll('\\', '/')}: ${role}`))).toEqual([
       'client/ui-schedule/src/client/ClockPicker.tsx: listbox',
       'client/ui-schedule/src/client/TaskMenu.tsx: menu',
+      // The file navigator's quick open is a modal command palette over the
+      // sidebar tree, not a floating menu; it keeps the modal's surface.
+      'client/ui-sidebar-files/src/client/QuickOpen.tsx: listbox',
     ])
   })
 

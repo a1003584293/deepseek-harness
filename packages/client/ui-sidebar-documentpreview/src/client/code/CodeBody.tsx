@@ -1,7 +1,7 @@
 /** Incrementally highlighted source; the document owner supplies the accumulated text and wrap preference. */
 import { useEffect, useRef, type ReactNode } from 'react'
-import type { InjectFace, PropsLocale } from '@deepseek-ai/dsh-client-ui-slots'
-import { CodeBlock, languageForPath } from '@deepseek-ai/dsh-client-ui-primitives'
+import type { InjectFace, PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
+import { CodeBlock, languageForPath } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { parseFileAddress } from '@deepseek-ai/dsh-util-workspace-path'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import type { SidebarTextSelection } from '@deepseek-ai/dsh-client-ui-sidebar-right/client'

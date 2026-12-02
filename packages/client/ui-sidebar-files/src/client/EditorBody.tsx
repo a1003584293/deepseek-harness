@@ -9,12 +9,12 @@ import { memo, useCallback, useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import type { RemoteResult } from '@deepseek-ai/dsh-api-remotes/client'
 import type { WorkspaceFileDocument, WorkspaceFileWrite } from '@deepseek-ai/dsh-api-workspace-files'
-import type { InjectFace, PropsLocale, PropsRenderFactories, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots'
+import type { InjectFace, PropsLocale, PropsRenderFactories, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { SidebarRightTabDefinition, SidebarTextSelection } from '@deepseek-ai/dsh-client-ui-sidebar-right/client'
-import type { PaneId } from '@deepseek-ai/dsh-client-ui-dockkit'
+import type { PaneId } from '@deepseek-ai/dsh-client-ui-dockkit/client'
 import type { ObservableSnapshot } from '@deepseek-ai/dsh-client-store'
 import type { TranslateNS } from '@deepseek-ai/dsh-client-locale/client'
-import { FileTypeIcon, IconBranchOutlineRegular, IconEditOutlineRegular, classifyFileType } from '@deepseek-ai/dsh-client-ui-primitives'
+import { FileTypeIcon, IconBranchOutlineRegular, IconEditOutlineRegular, classifyFileType } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { isEditableFileAddress, parseFileAddress, sessionFileAddress } from '@deepseek-ai/dsh-util-workspace-path'
 import { codeFontFamily, loadMonacoLanguage, monaco } from './monaco-api.ts'
 import type { CodeAppearance, MonacoEditor, MonacoViewState } from './monaco-api.ts'
@@ -206,9 +206,9 @@ export function EditorBody({
   const [saving, setSaving] = useState(false)
   const [reloadKey, setReloadKey] = useState(0)
   const hostRef = useRef<HTMLDivElement | null>(null)
-  const editorRef = useRef<MonacoEditor>()
+  const editorRef = useRef<MonacoEditor | undefined>(undefined)
   const savedText = useRef('')
-  const version = useRef<string>()
+  const version = useRef<string | undefined>(undefined)
   const savingRef = useRef(false)
   const readRef = useRef(readDocument)
   readRef.current = readDocument

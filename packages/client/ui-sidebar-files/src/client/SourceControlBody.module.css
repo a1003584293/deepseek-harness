@@ -43,12 +43,16 @@
   color: var(--dsw-alias-label-secondary);
   background: transparent;
   border: 0;
-  border-radius: 5px;
+  border-radius: var(--dsw-radius-xs);
   cursor: pointer;
 }
 
+@media (hover: hover) {
+
 .refresh:hover {
   background: var(--dsw-alias-bg-l2);
+}
+
 }
 
 .body {
@@ -100,12 +104,16 @@
   font-size: 11px;
   background: transparent;
   border: 0.5px solid var(--dsw-alias-border-l3);
-  border-radius: 5px;
+  border-radius: var(--dsw-radius-xs);
   cursor: pointer;
 }
 
+@media (hover: hover) {
+
 .bulk:hover {
   background: var(--dsw-alias-bg-l2);
+}
+
 }
 
 .row {
@@ -134,8 +142,12 @@
   cursor: pointer;
 }
 
+@media (hover: hover) {
+
 .fileButton:hover {
   background: var(--dsw-alias-bg-l2);
+}
+
 }
 
 .letter {
@@ -168,19 +180,30 @@
   font-size: 11px;
   background: transparent;
   border: 0.5px solid var(--dsw-alias-border-l3);
-  border-radius: 5px;
+  border-radius: var(--dsw-radius-xs);
   cursor: pointer;
   opacity: 0;
 }
 
-.row:hover .action,
 .row[data-selected] .action,
 .action:focus-visible {
   opacity: 1;
 }
 
+@media (hover: hover) {
+
+  .row:hover .action {
+    opacity: 1;
+  }
+
+}
+
+@media (hover: hover) {
+
 .action:hover {
   background: var(--dsw-alias-bg-l2);
+}
+
 }
 
 .diffLayout {
@@ -251,7 +274,7 @@
   color: var(--dsw-alias-label-primary);
   background: var(--dsw-alias-bg-l2);
   border: 0.5px solid var(--dsw-alias-border-l3);
-  border-radius: 6px;
+  border-radius: var(--dsw-radius-xs);
   cursor: pointer;
 }
 
@@ -260,7 +283,7 @@
 }
 
 /* The same changes list when it fills a file navigator rather than the page. */
-.navigator { flex: auto; min-height: 0; overflow: auto; padding: 4px 0; order: -1; border-right: .5px solid var(--dsw-alias-border-l3); }
-.navigatorHeader { display: flex; align-items: center; gap: 4px; padding: 4px 8px 6px; border-bottom: .5px solid var(--dsw-alias-border-l3); }
+.navigator { flex: auto; min-height: 0; overflow: auto; padding: 4px 0; order: -1; border-right: 0.5px solid var(--dsw-alias-border-l3); }
+.navigatorHeader { display: flex; align-items: center; gap: 4px; padding: 4px 8px 6px; border-bottom: 0.5px solid var(--dsw-alias-border-l3); }
 .navigatorHeader .branch { flex: auto; font-size: 11px; }
 .navigatorHeader .refresh { width: 22px; height: 22px; }

@@ -1,6 +1,6 @@
 /** The pane navigator: workspace files, or source-control changes when that mode is on. */
 import type { ReactNode } from 'react'
-import type { FactoryComponentPropsOf } from '@deepseek-ai/dsh-client-ui-slots'
+import type { FactoryComponentPropsOf } from '@deepseek-ai/dsh-client-ui-slots/client'
 import { FileNavigator } from './FileNavigator.tsx'
 import { SourceControlNavigator } from './SourceControlNavigator.tsx'
 

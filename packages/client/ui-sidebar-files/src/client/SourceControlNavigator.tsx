@@ -1,9 +1,9 @@
 /** Source-control changes drawn inside the file navigator instead of a page tab. */
 import { useCallback, useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
-import type { FactoryComponentPropsOf } from '@deepseek-ai/dsh-client-ui-slots'
+import type { FactoryComponentPropsOf } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { GitDiffScope, GitStatusEntry, GitStatusValue } from '@deepseek-ai/dsh-api-workspace-files'
-import { IconBranchOutlineRegular, IconRefreshOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives'
+import { IconBranchOutlineRegular, IconRefreshOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import css from './SourceControlBody.module.css'
 
 type SourceControlNavigatorProps = Pick<
