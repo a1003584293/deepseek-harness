@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-Use this package to preview files readable through a Session's filesystem from the web client. It reads UTF-8 text by page, reads bounded byte windows or complete files, resolves related files from a base file's directory, and reports file metadata. Follow changes to a file or a directory's direct entries. Search the workspace for entries by name or relative path. File reads and watches may target paths outside the workspace. Directory listings and watches start at the workspace root and follow workspace links that resolve outside it; search stays inside the root. The same package mounts the `gitPanel` namespace for the desktop source-control tab: repository status, one file's unified diff, and index stage/unstage operations. Text previews remain read-only; `readDocument` and `writeDocument` add one whole-document editor path, and only the editor and the Git namespace can mutate disk state.
+Use this package to preview files readable through a Session's filesystem from the web client. It reads UTF-8 text by page or bounded byte windows, resolves related files from a base file's directory, and reports file metadata and change frames. Search finds entries by name or relative path. Reads and watches may target paths outside the workspace; listings and watches follow workspace links outward, while search stays inside the root. It also mounts the desktop \`gitPanel\` namespace for repository status, per-file diffs, and index stage/unstage, plus one whole-document editor path; only the editor and Git namespace mutate disk.
 
 ## Table of Contents
 

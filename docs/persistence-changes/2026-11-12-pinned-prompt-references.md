@@ -27,8 +27,8 @@ id: 2026-11-12-pinned-prompt-references
 baseline: false
 changes:
   - root: "event:agent/inbox/spliced"
-    previous: "2026-10-27-retry-control-input"
-    after: "61bd9d25e64c8ae3eab7ced246223387b8de3b636a699f78c7e7f41bf412d940"
+    previous: "2026-11-24-todo-reminder-source"
+    after: "0a051a74c69c9f96b6e81fa3b1ee3dd49f2b89e4dc21cf93b3061e6f244bb707"
     decision: same-version
   - root: "event:assistant/attempt"
     previous: "2026-09-16-session-format-v4"
@@ -43,16 +43,16 @@ changes:
     after: "966765d85cf86e4ed360faa3f4355668e663a5e51740074fd55c563fa60aa610"
     decision: same-version
   - root: "event:developer/message"
-    previous: "2026-10-27-retry-control-input"
-    after: "335cd7ff3995d7927e0dbc2909c1bfcf028c0ea98a35c5c0dd79e8a88ae1d757"
+    previous: "2026-11-24-todo-reminder-source"
+    after: "73b1a2c3b4c724d3ec9d48f822ba6c8294a05efa8da3b75963c39ec2f0332684"
     decision: same-version
   - root: "event:session/title-llm-request"
-    previous: "2026-10-27-retry-control-input"
-    after: "cdb2da4cdd15a9e8e2303cc814a930cc59a9c367cf0065914269f4e287886897"
+    previous: "2026-11-24-todo-reminder-source"
+    after: "40d52681b1802a614a69018a341b7e6acb19683947d9bb331680b131d1a9be9a"
     decision: same-version
   - root: "event:system/message"
-    previous: "2026-09-16-session-format-v4"
-    after: "dfc9cc2a0c7b7683e0ddaa02c2aeb03cf245cfd127663cac9463f974ebbf86bd"
+    previous: "2026-10-21-system-section-admissions"
+    after: "bdc34652b39f638a9f7aeb0474d97b61af1bf99129aa005c9cad17bc922596fd"
     decision: same-version
   - root: "event:team/message/queued"
     previous: "2026-09-16-session-format-v4"
@@ -67,8 +67,8 @@ changes:
     after: "db40c5cfde22d7e80f983129990bb97063ca6cb3db216564490fcee9fffb931b"
     decision: same-version
   - root: "event:user/message"
-    previous: "2026-10-27-retry-control-input"
-    after: "794f265f1cee7599d9282b7c55edf1be774a5f560317d514498a674643a542d8"
+    previous: "2026-11-24-todo-reminder-source"
+    after: "b9004cb16ba0a37f80b2d77eade115cd6160205e6a04f1bcba507705874fe771"
     decision: same-version
 ```
 

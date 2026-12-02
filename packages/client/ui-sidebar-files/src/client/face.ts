@@ -424,6 +424,8 @@ export type PlaceFace = (tabId: TabId, face: FilesInjected) => () => void
  * @param search - the workspace search.
  * @param preferences - every workspace's search preferences, shared by every Session.
  * @param editorSide - which side of the conversation the frame places the navigator on.
+ * @param openEditor - open one workspace file in the pane's editor tab, when the composition has one.
+ * @param sourceControl - the Session's source-control face, when its Host serves the Git panel.
  * @returns the face factory: session, its store instance, and where to place the face beside tabs in, face out.
  */
 export function filesFace(

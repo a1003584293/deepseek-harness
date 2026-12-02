@@ -473,6 +473,10 @@ export class SidebarRightController implements ISidebarRight {
     return address === undefined ? undefined : parseFileAddress(address)?.path
   }
 
+  /**
+   * Republish the composer's active-file chip after a tab or selection change.
+   * @param sessionId - Session whose adopted layout supplies the active tab.
+   */
   refreshActiveFile(sessionId: SessionId): void {
     const layout = this.adopted.get(sessionId)?.store.getSnapshot().bySession[sessionId]?.layout
     const pane = layout === undefined ? undefined : layout.nodes[layout.activePaneId]

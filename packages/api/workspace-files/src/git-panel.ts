@@ -17,7 +17,11 @@ import type {
   GitDiffScope, GitDiffValue, GitPanelConfig, GitStatusEntry, GitStatusValue,
 } from './types.ts'
 
-/** Read a NUL-terminated porcelain v1 status into entries. */
+/**
+ * Read a NUL-terminated porcelain v1 status into entries.
+ * @param output - `git status --porcelain=v1 -z` output.
+ * @returns one entry per changed path, in Git's record order.
+ */
 export function parseGitStatus(output: string): GitStatusEntry[] {
   const records = output.split('\0')
   const entries: GitStatusEntry[] = []
@@ -36,17 +40,29 @@ export function parseGitStatus(output: string): GitStatusEntry[] {
   return entries
 }
 
-/** Whether one entry has staged content. */
+/**
+ * Whether one entry has staged content.
+ * @param entry - one status entry parsed from porcelain output.
+ * @returns whether the index column reports a change.
+ */
 export function gitEntryStaged(entry: GitStatusEntry): boolean {
   return entry.index !== ' ' && entry.index !== '?'
 }
 
-/** Whether one entry has unstaged content, including an untracked file. */
+/**
+ * Whether one entry has unstaged content, including an untracked file.
+ * @param entry - one status entry parsed from porcelain output.
+ * @returns whether the worktree column reports a change or the file is untracked.
+ */
 export function gitEntryUnstaged(entry: GitStatusEntry): boolean {
   return entry.worktree !== ' ' || entry.index === '?'
 }
 
-/** Whether one entry is an untracked file. */
+/**
+ * Whether one entry is an untracked file.
+ * @param entry - one status entry parsed from porcelain output.
+ * @returns whether Git reports the file as untracked.
+ */
 export function gitEntryUntracked(entry: GitStatusEntry): boolean {
   return entry.index === '?' && entry.worktree === '?'
 }
