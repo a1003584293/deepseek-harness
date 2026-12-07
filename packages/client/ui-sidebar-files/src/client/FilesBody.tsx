@@ -8,6 +8,7 @@
  * (`FileNavigator`).
  */
 import { selectSessionDirectory } from '@deepseek-ai/dsh-api-session-controller/client/directories'
+import { resolveWorkspacePath } from '@deepseek-ai/dsh-util-workspace-path'
 import { useCallback, useEffect } from 'react'
 import type { ReactNode } from 'react'
 import type {} from '@deepseek-ai/dsh-client-ui-context-menu/client'
@@ -41,7 +42,7 @@ export type FilesBodyProps =
  */
 export function FilesBody(props: FilesBodyProps): ReactNode {
   const {
-    useTabInfo, sessionId, useSessions, useStore, actions, refresh, focus, placeBeside,
+    useTabInfo, sessionId, useSessions, useStore, actions, refresh, focus, placeBeside, reveal,
     setAutoRefresh, openEditor, renderSlot, renderFactorySlot, t, useContextMenu,
   } = props
   const { tab, panel } = useTabInfo()
@@ -66,6 +67,13 @@ export function FilesBody(props: FilesBodyProps): ReactNode {
     [tab.actions, panel.id, refresh],
   )
   const cwd = useSessions(sessions => selectSessionDirectory(sessions, sessionId))
+  // A directory link opens this page at that directory: the pane's tree expands
+  // to it, marks its row, and scrolls it into view once, as a file tab's own
+  // file is revealed once; another directory named later is revealed in turn.
+  const target = tab.navigation.params?.path
+  useEffect(() => {
+    reveal(panel.id, target === undefined ? undefined : resolveWorkspacePath(cwd, target))
+  }, [reveal, panel.id, cwd, target])
   // The setting belongs to a listed tree, so there is nothing to set before one.
   const autoRefresh = useStore((store) => {
     const tree = store.byPane[panel.id]?.tree

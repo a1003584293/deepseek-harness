@@ -20,6 +20,7 @@ import css from './terminal.module.css'
 import bottomCss from './bottom-terminal.module.css'
 import { TerminalTheme } from './terminal-theme.ts'
 import { observeTerminalCursor } from './terminal-cursor.ts'
+import { observeImeCommits } from './terminal-ime.ts'
 
 /** Standard sidebar owner share plus terminal model and localized copy. */
 export type TerminalBodyProps = PropsRuntime<'sidebar.right.pane.tab'> & PropsLocale<'sidebarTerminal'> & InjectFace<TerminalInjected>
@@ -68,10 +69,15 @@ export function TerminalBody({
   const model = view(tab.id)
   const state = useTerminal(tab.id)
   useEffect(() => model.mount(), [model])
+  const openTerminalTab = useCallback(() => {
+    tab.actions.openTab('terminal', { replaceTab: true })
+  }, [tab.actions])
+  const connectTerminal = useCallback(() => { model.connect() }, [model])
+  const refreshTerminal = useCallback((): void => { void model.refresh() }, [model])
   if (state === undefined) return null
   const newTerminal = <Button variant="primary" size={state.issue === 'missingTerminal' ? 'md' : 'sm'}
     icon={<span className={css.actionIcon} aria-hidden="true"><IconPlusOutlineRegular /></span>}
-    onClick={() => { tab.actions.openTab('terminal', { replaceTab: true }) }}>
+    onClick={openTerminalTab}>
     {t('new')}
   </Button>
   if (state.issue === 'missingTerminal') return <section className={css.root} data-sidebar-terminal>
@@ -84,15 +90,26 @@ export function TerminalBody({
       {newTerminal}
     </div>
   </section>
-  const { status, error, ended, retry, readOnly } = terminalStatus(state, t)
+  const error = state.phase === 'disconnected' ? undefined : state.issue === undefined ? state.error ?? state.info?.error : t(state.issue)
+  let status: string | undefined
+  if (state.phase === 'idle' || state.phase === 'loading') status = t('loading')
+  else if (state.phase === 'creating' || state.phase === 'connecting' || state.phase === 'disconnected') status = t(state.phase)
+  else if (state.info?.state === 'exited') status = t('exited', { code: String(state.info.exitCode ?? '—') })
+  else if (state.info?.state === 'failed') status = t('unavailable')
+  else if (state.phase === 'closed') status = t('closed')
+  const ended = state.info?.state === 'exited' || state.phase === 'closed'
+  const retry = !ended && (state.phase === 'failed' || state.phase === 'disconnected')
+  const readOnly = state.phase === 'connected' && state.info?.state === 'running' && !state.writable
+  let retryKey: 'reconnect' | 'retry' = 'retry'
+  if (state.phase === 'disconnected') retryKey = 'reconnect'
   return (
     <section className={css.root} data-sidebar-terminal>
       {(status !== undefined || retry || readOnly) && <div className={css.status} role="status">
         {status}
-        {readOnly && <>{t('readonly')} <Button variant="outline" size="sm" onClick={() => { model.connect() }}>{t('control')}</Button></>}
+        {readOnly && <>{t('readonly')} <Button variant="outline" size="sm" onClick={connectTerminal}>{t('control')}</Button></>}
         {retry && (state.info === undefined
-          ? <Button variant="outline" size="sm" onClick={() => { void model.refresh() }}>{t(state.phase === 'disconnected' ? 'reconnect' : 'retry')}</Button>
-          : <Button variant="outline" size="sm" onClick={() => { model.connect() }}>{t('reconnect')}</Button>)}
+          ? <Button variant="outline" size="sm" onClick={refreshTerminal}>{t(retryKey)}</Button>
+          : <Button variant="outline" size="sm" onClick={connectTerminal}>{t('reconnect')}</Button>)}
         {ended && newTerminal}
       </div>}
       {state.info !== undefined && <TerminalScreen state={state} model={model} tabKey={tab.id} visible={tab.visible} label={t('title')} theme={theme}
@@ -169,6 +186,7 @@ export function TerminalScreen({ state, model, tabKey, visible, label, theme, cw
     const input = xterm.onData((data) => {
       model.write(data, performance.now() - gestureAt < TYPED_INPUT_WINDOW_MS && !FOCUS_REPORTS.has(data))
     })
+    const ime = observeImeCommits(xterm, node)
     const measure = (): void => {
       if (!current.current.visible || !current.current.state.writable || node.clientWidth === 0 || node.clientHeight === 0) return
       fitScreen(xterm, addon, current.current.state, model)
@@ -176,6 +194,7 @@ export function TerminalScreen({ state, model, tabKey, visible, label, theme, cw
     const observer = new ResizeObserver(measure)
     observer.observe(node)
     return () => {
+      ime.dispose()
       observer.disconnect()
       for (const type of INPUT_GESTURES) node.removeEventListener(type, gesture, { capture: true })
       input.dispose()
@@ -384,6 +403,37 @@ function BottomTabChip({ sessionId, tab, active, view, onSelect, onClose, t }: {
   )
 }
 
+/** One bottom-dock tab header with stable selection and close callbacks. */
+function BottomTabRow({ sessionId, tab, active, view, t, setActiveKey, close }: {
+  sessionId: SessionId
+  tab: BottomTab
+  active: boolean
+  view: BottomTerminalInjected['view']
+  t: TerminalCopy
+  setActiveKey: (key: string) => void
+  close: (tab: BottomTab) => void
+}): ReactNode {
+  const select = useCallback((): void => { setActiveKey(tab.key) }, [setActiveKey, tab.key])
+  const remove = useCallback((): void => { close(tab) }, [close, tab])
+  return <BottomTabChip sessionId={sessionId} tab={tab} active={active} view={view} onSelect={select} onClose={remove} t={t} />
+}
+
+/** One bottom-dock screen with a stable new-terminal callback. */
+function BottomScreenRow({ sessionId, tab, active, view, theme, platform, t, reopen }: {
+  sessionId: SessionId
+  tab: BottomTab
+  active: boolean
+  view: BottomTerminalInjected['view']
+  theme: ThemeSnapshot
+  platform: ShortcutPlatform
+  t: TerminalCopy
+  reopen: (tab: BottomTab) => void
+}): ReactNode {
+  const openNew = useCallback((): void => { reopen(tab) }, [reopen, tab])
+  return <BottomTabScreen sessionId={sessionId} tab={tab} active={active} view={view}
+    theme={theme} platform={platform} t={t} onNew={openNew} />
+}
+
 /**
  * Render the bottom terminal dock.
  * @param props - the active Session, theme, open/height stores, and terminal model access.
@@ -448,15 +498,15 @@ export function BottomTerminal({
   const active = owned.find(tab => tab.key === activeKey) ?? owned[0]
   const visible = open && sessionId !== undefined
 
-  const add = (): void => {
+  const add = useCallback((): void => {
     if (sessionId === undefined) return
     const key = 'bottom-' + String(next.current)
     next.current += 1
     setTabs(list => [...list, { sessionId, key, contentId: contentIdOf(sessionId, key) }])
     setActiveKey(key)
-  }
+  }, [sessionId])
 
-  const close = (tab: BottomTab): void => {
+  const close = useCallback((tab: BottomTab): void => {
     if (closing.current.has(tab.contentId)) return
     closing.current.add(tab.contentId)
     const terminalView = view(tab.sessionId, tab.key, tab.contentId)
@@ -470,14 +520,14 @@ export function BottomTerminal({
         : remaining
     })
     setActiveKey(current => current === tab.key ? undefined : current)
-  }
+  }, [closeView, view])
 
   // Replacing the only tab reuses the fresh default close() creates.
-  const reopen = (tab: BottomTab): void => {
+  const reopen = useCallback((tab: BottomTab): void => {
     if (owned.length === 1) { close(tab); return }
     close(tab)
     add()
-  }
+  }, [add, close, owned.length])
 
   const resize = (event: ReactPointerEvent<HTMLDivElement>): void => {
     event.preventDefault()
@@ -500,15 +550,15 @@ export function BottomTerminal({
       <div className={bottomCss.handle} role="separator" aria-orientation="horizontal" onPointerDown={resize} />
       <div className={bottomCss.tabs}>
         {owned.map(tab => (
-          <BottomTabChip key={tab.key} sessionId={tab.sessionId} tab={tab} active={tab.key === active?.key}
-            view={view} onSelect={() => { setActiveKey(tab.key) }} onClose={() => { close(tab) }} t={t} />
+          <BottomTabRow key={tab.key} sessionId={tab.sessionId} tab={tab} active={tab.key === active?.key}
+            view={view} setActiveKey={setActiveKey} close={close} t={t} />
         ))}
         <button type="button" className={bottomCss.add} aria-label={t('new')} title={t('new')} onClick={add}>+</button>
       </div>
       <div className={bottomCss.body}>
         {owned.map(tab => (
-          <BottomTabScreen key={tab.key} sessionId={tab.sessionId} tab={tab} active={tab.key === active?.key}
-            view={view} theme={theme} platform={platform} t={t} onNew={() => { reopen(tab) }} />
+          <BottomScreenRow key={tab.key} sessionId={tab.sessionId} tab={tab} active={tab.key === active?.key}
+            view={view} theme={theme} platform={platform} reopen={reopen} t={t} />
         ))}
       </div>
     </section>
