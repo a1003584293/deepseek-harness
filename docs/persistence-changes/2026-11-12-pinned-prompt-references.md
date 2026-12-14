@@ -27,8 +27,8 @@ id: 2026-11-12-pinned-prompt-references
 baseline: false
 changes:
   - root: "event:agent/inbox/spliced"
-    previous: "2026-11-24-session-auto-resume-source"
-    after: "a5cd90f06f7129d3d651e1425da93b598aaca8c0b65bd0ae1ce59d32a640bf09"
+    previous: "2026-11-25-latest-reminder-source"
+    after: "69866fc9bdf5b5c83caba56aa944dc7c54e14414d5773ff8f3c9e535a353eedd"
     decision: same-version
   - root: "event:assistant/attempt"
     previous: "2026-09-16-session-format-v4"
@@ -43,12 +43,12 @@ changes:
     after: "966765d85cf86e4ed360faa3f4355668e663a5e51740074fd55c563fa60aa610"
     decision: same-version
   - root: "event:developer/message"
-    previous: "2026-11-24-session-auto-resume-source"
-    after: "d358e331c5a119438a71b34ff0c3d2ba2aaf8b31b202e868115d2ff16c7f73f7"
+    previous: "2026-11-25-latest-reminder-source"
+    after: "3f3e4c6636612256ae5ebffac5cc770d84d68caeb29079ec0df97a7665cd915d"
     decision: same-version
   - root: "event:session/title-llm-request"
-    previous: "2026-11-24-session-auto-resume-source"
-    after: "f4e09df6e4dde21b5aba5ba66c069afd80bf700fc02592c2fdc09d2cc7baeca3"
+    previous: "2026-11-25-latest-reminder-source"
+    after: "f3ef0809cd49e90b68b9d445ed33ac3d7b0fdeb692e8d005c7443c48b8475e7b"
     decision: same-version
   - root: "event:system/message"
     previous: "2026-10-21-system-section-admissions"
@@ -67,8 +67,8 @@ changes:
     after: "db40c5cfde22d7e80f983129990bb97063ca6cb3db216564490fcee9fffb931b"
     decision: same-version
   - root: "event:user/message"
-    previous: "2026-11-24-session-auto-resume-source"
-    after: "33a94b86fd2c16b0a45060f9d67f8ec7a547921f1661d6f4cae5311429af0d3e"
+    previous: "2026-11-25-latest-reminder-source"
+    after: "82f56b1b5eca904d5cef2ff22d698748126d52276b961b25fe29a275821d329a"
     decision: same-version
 ```
 

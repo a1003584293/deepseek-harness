@@ -19,6 +19,7 @@ import '@xterm/xterm/css/xterm.css'
 import css from './terminal.module.css'
 import bottomCss from './bottom-terminal.module.css'
 import { TerminalTheme } from './terminal-theme.ts'
+import { TerminalHandBack } from './TerminalHandBack.tsx'
 import { observeTerminalCursor } from './terminal-cursor.ts'
 import { observeImeCommits } from './terminal-ime.ts'
 
@@ -100,6 +101,9 @@ export function TerminalBody({
   const ended = state.info?.state === 'exited' || state.phase === 'closed'
   const retry = !ended && (state.phase === 'failed' || state.phase === 'disconnected')
   const readOnly = state.phase === 'connected' && state.info?.state === 'running' && !state.writable
+  // An Agent terminal the person took over can go back to its Agent until that Agent gives the terminal up.
+  const returnable = state.phase === 'connected' && state.info?.state === 'running' && state.info.origin === 'agent'
+    && state.info.control === 'user' && state.info.agentReleased !== true
   let retryKey: 'reconnect' | 'retry' = 'retry'
   if (state.phase === 'disconnected') retryKey = 'reconnect'
   return (
@@ -112,6 +116,7 @@ export function TerminalBody({
           : <Button variant="outline" size="sm" onClick={connectTerminal}>{t('reconnect')}</Button>)}
         {ended && newTerminal}
       </div>}
+      {returnable && <TerminalHandBack model={model} t={t} />}
       {state.info !== undefined && <TerminalScreen state={state} model={model} tabKey={tab.id} visible={tab.visible} label={t('title')} theme={theme}
         cwd={state.environment?.cwd} openSelectionMenu={openSelectionMenu}
         registerSelectionReader={registerSelectionReader} platform={platform} />}
