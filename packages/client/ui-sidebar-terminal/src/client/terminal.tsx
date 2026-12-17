@@ -182,6 +182,10 @@ export function TerminalScreen({ state, model, tabKey, visible, label, theme, cw
     colors.current = palette
     const cursor = observeTerminalCursor(xterm, node, () => palette.cursor)
     xterm.textarea?.setAttribute('aria-label', label)
+    const selectAll = (): void => { xterm.selectAll() }
+    const inputElement = xterm.textarea
+    inputElement?.setAttribute('data-terminal-input', '')
+    inputElement?.addEventListener('dsh-terminal-select-all', selectAll)
     terminal.current = xterm
     fit.current = addon
     lastRevision.current = 0
@@ -199,6 +203,7 @@ export function TerminalScreen({ state, model, tabKey, visible, label, theme, cw
     const observer = new ResizeObserver(measure)
     observer.observe(node)
     return () => {
+      inputElement?.removeEventListener('dsh-terminal-select-all', selectAll)
       ime.dispose()
       observer.disconnect()
       for (const type of INPUT_GESTURES) node.removeEventListener(type, gesture, { capture: true })

@@ -17,21 +17,38 @@ describe('desktop single-instance ownership', () => {
   })
 
   it('routes a later launch and its arguments to the primary process', () => {
-    let secondInstance: ((event: unknown, argv: readonly string[]) => void) | undefined
+    let secondInstance: Parameters<DesktopSingleInstanceApplication['on']>[1] | undefined
     const focus = vi.fn()
     const receive = vi.fn()
     const application = {
       requestSingleInstanceLock: () => true,
       quit: vi.fn(),
-      on: vi.fn((_event: 'second-instance', listener: (event: unknown, argv: readonly string[]) => void) => {
+      on: vi.fn((_event: 'second-instance', listener: Parameters<DesktopSingleInstanceApplication['on']>[1]) => {
         secondInstance = listener
       }),
     } satisfies DesktopSingleInstanceApplication
 
-    expect(claimDesktopSingleInstance(application, focus, receive)).toBe(true)
-    secondInstance?.({}, ['/Applications/DeepSeek Harness', '/tmp/notes.md'])
+    expect(claimDesktopSingleInstance(application, focus, undefined, receive)).toBe(true)
+    secondInstance?.({}, ['/Applications/DeepSeek Harness', '/tmp/notes.md'], '/', undefined)
     expect(focus).toHaveBeenCalledOnce()
     expect(receive).toHaveBeenCalledOnce()
     expect(receive).toHaveBeenCalledWith(['/Applications/DeepSeek Harness', '/tmp/notes.md'])
+  })
+
+  it('routes a later launch to the primary process', () => {
+    let secondInstance: Parameters<DesktopSingleInstanceApplication['on']>[1] | undefined
+    const focus = vi.fn()
+    const application = {
+      requestSingleInstanceLock: vi.fn(() => true),
+      quit: vi.fn(),
+      on: vi.fn((_event: 'second-instance', listener: Parameters<DesktopSingleInstanceApplication['on']>[1]) => { secondInstance = listener }),
+    } satisfies DesktopSingleInstanceApplication
+
+    const launch = { appImagePath: '/old', appVersion: '1.0' }
+    expect(claimDesktopSingleInstance(application, focus, launch)).toBe(true)
+    expect(application.requestSingleInstanceLock).toHaveBeenCalledWith(launch)
+    secondInstance?.({}, [], '/', { ...launch, appImagePath: '/new' })
+    expect(focus).toHaveBeenCalledWith({ ...launch, appImagePath: '/new' })
+    expect(focus).toHaveBeenCalledOnce()
   })
 })
