@@ -34,9 +34,9 @@ description: "在本地或 Windows、macOS 或 Linux 的 GitHub Actions 工作�
 
 安装锁定依赖后，从仓库根目录运行本地命令。本地构建使用平台命令，已注册的自托管 runner 使用对应平台的 Actions。test/production 部署与 signed/unsigned 模式分别选择。任何 Windows 签名构建或共享 runner 使用前，先阅读 [Windows 签名与 runner 运维](../windows-signing/README.zh.md#trust-and-isolation)。安装与打包分开进行；[发布](../publishing/README.zh.md)还需要单独的显式操作。
 
-在 Ubuntu x64 上，将 [Linux preset 样例](../config/linux-packaging/) 复制到配置目录的 `presets/test.env` 或 `presets/production.env` 并填写部署参数。运行 `DSH_PACKAGING_CONFIG_DIR="$HOME/.config/dsh-packaging" DSH_PACKAGING_PRESET=test DSH_DESKTOP_UPDATE_CHANNEL=nightly pnpm run package:desktop:linux:x64` 构建官方品牌 AppImage。未指定 preset 时，按同一样例配置 `apps/desktop/.env.linux`。x64 feed 文件名为 `<channel>-linux.yml`。Linux 留存与发布仅支持 test 环境的 nightly 渠道。Linux 无需签名或公证，运行时冒烟检查通过后会在目标的 `artifacts/` 目录中将 `linux-x64-release.json` 写在 AppImage 旁。追加 `--dir` 可生成解包应用，使用 `package:desktop:linux:x64:local`（等同于 `--unsigned`）可在 `unsigned-artifacts/` 中构建本地实验包。使用普通桌面用户启动 AppImage。首次启动时，Desktop 安装当前用户的应用菜单入口和 Dock 品牌图标，并将 AppImage 注册为 `dsh://open` 的处理程序。每次启动都会使用 `desktop-file-utils` 提供的 `update-desktop-database` 刷新协议索引，让桌面 portal 选择器能列出应用，也能修复旧版已有入口但缺少索引的情况。用户已有的默认应用选择会保留。若缺少该工具，安装后重新启动 AppImage。应用菜单和 URI 处理程序通过固定软链接 `$XDG_DATA_HOME/deepseek-harness/launch` 启动应用。私有软链接独立于用户自管的桌面入口更新。运行中的应用仅在原路径不存在且版本相同时接管新路径。主动切换版本时，请完全退出后再启动另一版本。如果 `unshare -Ur true` 探测用户命名空间失败，AppRun 会自动关闭 Chromium 进程沙箱。Linux Host 和安装后的 CLI 以 Electron Node 模式加载 `app.asar/dsh`。Linux x64 准备阶段校验 [sharp-electron 0.35.4-electron.1](https://github.com/janhapke/sharp-electron) 的 npm 归档包名、版本和 SHA-512，原生 addon 与 libvips 物理解包。该构建隔离了与 Linux Electron 加载的系统库冲突的 GLib 符号（[上游问题](https://github.com/electron/electron/issues/46323)）。待官方 sharp 构建在 Linux 成品 Electron 中通过 PNG 逐像素往返、图片附件及 Office 冒烟后，可移除 Linux 专用替换。
+在 Ubuntu x64 上，将 [Linux preset 样例](../config/linux-packaging/) 复制到配置目录的 `presets/test.env` 或 `presets/production.env` 并填写部署参数。运行 `DSH_PACKAGING_CONFIG_DIR="$HOME/.config/dsh-packaging" DSH_PACKAGING_PRESET=test DSH_DESKTOP_UPDATE_CHANNEL=nightly pnpm run package:desktop:linux:x64` 构建官方品牌 AppImage。未指定 preset 时，按同一样例配置 `apps/desktop/.env.linux`。x64 feed 文件名为 `<channel>-linux.yml`。Linux 无需签名或公证，运行时冒烟检查通过后会在目标的 `artifacts/` 目录中将 `linux-x64-release.json` 写在 AppImage 旁。追加 `--dir` 可生成解包应用，使用 `package:desktop:linux:x64:local`（等同于 `--unsigned`）可在 `unsigned-artifacts/` 中构建本地实验包。使用普通桌面用户启动 AppImage。首次启动时，Desktop 安装当前用户的应用菜单入口和 Dock 品牌图标，并将 AppImage 注册为 `dsh://open` 的处理程序。每次启动都会使用 `desktop-file-utils` 提供的 `update-desktop-database` 刷新协议索引，让桌面 portal 选择器能列出应用，也能修复旧版已有入口但缺少索引的情况。用户已有的默认应用选择会保留。若缺少该工具，安装后重新启动 AppImage。应用菜单和 URI 处理程序通过固定软链接 `$XDG_DATA_HOME/deepseek-harness/launch` 启动应用。私有软链接独立于用户自管的桌面入口更新。运行中的应用仅在原路径不存在且版本相同时接管新路径。主动切换版本时，请完全退出后再启动另一版本。如果 `unshare -Ur true` 探测用户命名空间失败，AppRun 会自动关闭 Chromium 进程沙箱。Linux Host 和安装后的 CLI 以 Electron Node 模式加载 `app.asar/dsh`。Linux x64 准备阶段校验 [sharp-electron 0.35.4-electron.1](https://github.com/janhapke/sharp-electron) 的 npm 归档包名、版本和 SHA-512，原生 addon 与 libvips 物理解包。该构建隔离了与 Linux Electron 加载的系统库冲突的 GLib 符号（[上游问题](https://github.com/electron/electron/issues/46323)）。待官方 sharp 构建在 Linux 成品 Electron 中通过 PNG 逐像素往返、图片附件及 Office 冒烟后，可移除 Linux 专用替换。
 
-为 Linux x64 Actions 工作流在 `DESKTOP_PUBLISH_RUNNERS` 中将 runner 名称映射到 `dsh-linux-package`和 `linux-x64`。在 runner 上安装 `zip`。手动运行时选择分支，填写专用的 32 位小写十六进制测试 release ID。工作流构建 test/nightly 包并在原机器留存。保留前会核对完成记录中的干净源码提交，以及 `nightly-linux.yml` 指定版本的 AppImage 大小和 SHA-512。
+为 Linux x64 Actions 工作流在 `DESKTOP_PUBLISH_RUNNERS` 中将 runner 名称映射到 `dsh-linux-package` 和 `linux-x64`。在 runner 上安装 `zip`。选择 test 或 production 及 stable、develop 或 nightly 渠道。production 仅接受 master 或与产品版本一致的 `dsh-v*` 标签。工作流按完成记录核对干净源码提交，按 `<channel>-linux.yml` 核对 AppImage 大小和 SHA-512，再在原机留存。仅检查机器时勾选 `runner_check_only`。
 
 将 `DSH_DESKTOP_PACKAGE_CACHE_DIR` 设为绝对构建缓存目录以跨 checkout 复用；详见[缓存配置与生命周期](#desktop-runtime-preparation)。
 
@@ -67,7 +67,7 @@ pnpm --dir apps/desktop run package:win:x64 --build-version 0.1.6-alpha.1.202609
 
 `--build-version auto` 会给出当天的下一个序号：读取目标 bucket 中已发布的对象，未配置 bucket 或列举未能在期限内完成时回退到本目标的本地输出目录。上传前请确认它打印的版本号；run script 会自行透传 `--`，打包入口两种写法都接受。
 
-production 发布使用产品版本本身，不传 `--build-version`。其上传成功后会把打包所用 commit 打成 `desktop-v<版本>` 标签；来自有改动工作区的构建不打标签，打标签失败也只打印手工命令，不会让已完成的上传变成失败。test 与本地构建有意不留标签，而所有产物的清单都记录 `dshBuildCommit` 与 `dshBuildDirty`，直接分发的构建同样可溯源。
+production 发布使用产品版本本身，不传 `--build-version`。上传完成后，可通过产物清单中的 `dshBuildCommit` 和 `dshBuildDirty` 追溯源码及工作区状态。
 
 安装包独立于版本和发布环境内置 `DSH_DESKTOP_UPDATE_CHANNEL`（默认 `stable`，也可选择 `develop` 或 `nightly`）作为包内渠道标记；运行时由[桌面设置](../README.zh.md#local-desktop-settings)选择渠道。未保存渠道时，develop 包默认使用 `develop`，其他包默认使用 `stable`，仅 `nightly` 要求解锁资格，发布工作流也独立于该包内标记选择发布目标渠道。操作人员独立于版本后缀选择目标渠道；三个渠道均接受正式版本和预发布版本。稳定产品可生成 `-test.<date>.<sequence>` 构建，但该版本低于稳定基准，不能升级已安装的更高版本。保持自动降级关闭；稳定修复版需要提升产品版本。CI 版本选择与发布见 [CI 发布](../publishing/ci/README.zh.md#package-and-publish)。
 
@@ -79,7 +79,7 @@ macOS 和 Windows 未签名安装包使用与本地 Web 构建相同的本地化
 
 本地 Windows 命令通过 `DSH_PACKAGING_CONFIG_DIR` 指定机器配置绝对目录，通过 `DSH_PACKAGING_PRESET` 选择 `test` 或 `production`。加载器读取 `presets/<preset>.env`；签名命令另读 `secrets/windows-signing.env`。相对证书和 SignTool 路径以声明它们的文件所在目录为基准。公开 preset 拒绝凭据，签名文件不能覆盖公开配置。配置缺失立即失败，不回退到 `.env.windows`；不选择 preset 的命令保留原 dotenv 行为。未签名和仅准备 preset 不读取签名文件。缓存维护也只读取公开 preset 配置。签名测试包还需现有下载 origin 和 release ID，但无需上传凭据。本地 preset 命令使用 `--build-version auto` 时仅按本地产物编号；Actions 使用运行编号和重试次数。
 
-两个手动打包工作流都接受 `test_release_id`。留空沿用机器 preset；非空值必须是 32 位小写十六进制字符串，且仅允许 test preset。加载器通过 `PACKAGE_TEST_RELEASE_ID` 应用覆盖值，不修改 preset 文件。同一平台连续升级测试需使用相同值。轮换默认值只影响后续构建：已安装客户端保留原更新地址，旧对象仍可访问，除非另行删除。随机前缀降低地址的可发现性，但不提供下载身份认证。
+手动打包工作流都接受 `test_release_id`。留空沿用机器 preset；非空值必须是 32 位小写十六进制字符串，且仅允许 test preset。加载器通过 `PACKAGE_TEST_RELEASE_ID` 应用覆盖值，不修改 preset 文件。同一平台连续升级测试需使用相同值。轮换默认值只影响后续构建：已安装客户端保留原更新地址，旧对象仍可访问，除非另行删除。随机前缀降低地址的可发现性，但不提供下载身份认证。
 
 不选择机器 preset 时，打包、上传以及手动 macOS 签名检查（本地 macOS 未签名构建除外）使用 `apps/desktop/.env.windows` 或 `.env.macos`，由目标平台选择。复制对应的 [Windows 模板](../.env.windows.example) 或 [macOS 模板](../.env.macos.example)，填写本机配置；Git 忽略这两个本地文件，安装产物也不包含它们。发布字段只从选定的配置文件读取，不回退到系统或 shell 中的同名变量；`PATH`、代理和构建工具环境仍保留。发布版本是命令参数而非发布字段，上传从打包写下的完成记录中读取它。文件使用 UTF-8，支持 BOM；相对证书、SignTool、Apple API Key 和钥匙串路径以 `apps/desktop` 为基准，变量值不做 shell 展开，包含 `#` 或空格的密码需要引号。Windows CI 读取相同的机器 preset。
 
@@ -103,7 +103,7 @@ pnpm run package:desktop:mac:x64
 pnpm run package:desktop:win:x64
 ```
 
-macOS arm64 命令要求 Apple Silicon。macOS x64 命令可以在 Intel macOS 或带 Rosetta 的 Apple Silicon 上运行。Windows x64 命令要求 Windows x64。COS 发布支持 macOS 和 Windows。Linux x64 当前仅支持 test 环境的 nightly feed；待 test feed 升级链路和核心桌面体验验收稳定后，再扩展到生产环境和其他渠道。
+macOS arm64 命令要求 Apple Silicon。macOS x64 命令可以在 Intel macOS 或带 Rosetta 的 Apple Silicon 上运行。Windows x64 命令要求 Windows x64。COS 发布支持 macOS、Windows 和 Linux x64。
 
 macOS 正式发布和本地未签名 DMG 都通过 [electron-builder 配置](../scripts/electron-builder-config.mjs)中的 `dmg.format: 'ULMO'` 使用 LZMA 压缩。[构建时补丁](../../../patches/app-builder-lib@26.17.0.patch)为固定版本 builder 的校验规则和 TypeScript 声明添加此格式。
 
@@ -129,7 +129,7 @@ runner 的受监督启动和恢复见 [Windows runner 机器准备](../windows-s
 
 `Package Desktop · Windows · x64` [手动工作流](../../../.github/workflows/windows-package.yml) 选择专用 Windows x64 runner 标签 `dsh-win-package-trial`，并使用机器 preset `test` 或 `production`。选择 `signed`（默认）或 `unsigned`；签名模式复用现有 EV token 预检、签名缓存与失败 interlock，不发布或上传 release。`version_mode` 默认为 `default`（production 使用 `follow-dsh`，test 使用 `build-number`）；`build-number` 使用[发布版本](#release-versions)中的 CI 标识。`manual` 模式必须填写 `build_version`，其他模式忽略该字段；其值可以是源码产品版本，或扩展构建版本，例如产品 `0.2.1-alpha.1` 对应 `0.2.1-alpha.1.20261009.1`。版本前缀必须匹配所选源码；校验错误显示其当前示例。manifest 保持不变。
 
-在 Actions 选择工作流、源码分支、preset、签名模式和版本，再点击 Run workflow。输入变更合并前，用 `gh workflow run windows-package.yml --ref <branch> -f source_ref=<branch> -f preset=test -f signing=unsigned -f version_mode=build-number` 测试已推送分支；合并后验证网页表单。它不监听 push 或 PR。日志和成功生成的 EXE 保留 14 天。依赖打包流程前检查日志和安装包；安装是独立操作。检出前，Node 删除 runner 专用源码目录，不跟随依赖 junction；工作流校验目标位置并拒绝链接祖先目录。不得指向日常开发目录。在 Actions 中将测试 release ID 留空并手动触发 [Linux runner 检查](../../../.github/workflows/linux-package.yml)，可查看带有 `dsh-linux-package` 标签的 runner 的主机名、架构和内存。Windows 打包与该检查共用 job 级并发组 `ci4web-package`，通过 `queue: max` 保留待执行任务。仅在成功完成干净检出后上传诊断。机器配置位于 checkout 之外，不作为产物上传。
+在 Actions 选择工作流、源码分支、preset、签名模式和版本，再点击 Run workflow。输入变更合并前，用 `gh workflow run windows-package.yml --ref <branch> -f source_ref=<branch> -f preset=test -f signing=unsigned -f version_mode=build-number` 测试已推送分支；合并后验证网页表单。它不监听 push 或 PR。日志和成功生成的 EXE 保留 14 天。依赖打包流程前检查日志和安装包；安装是独立操作。检出前，Node 删除 runner 专用源码目录，不跟随依赖 junction；工作流校验目标位置并拒绝链接祖先目录。不得指向日常开发目录。在 Actions 中勾选 `runner_check_only` 并手动触发 [Linux runner 检查](../../../.github/workflows/linux-package.yml)，可查看带有 `dsh-linux-package` 标签的 runner 的主机名、架构和内存。Windows 打包与该检查共用 job 级并发组 `ci4web-package`，通过 `queue: max` 保留待执行任务。仅在成功完成干净检出后上传诊断。机器配置位于 checkout 之外，不作为产物上传。
 
 所有 Windows 打包模式（含 test 和 unsigned）都要求仓库变量 `DESKTOP_PUBLISH_RUNNERS`；触发前配置[原机器路由](../publishing/ci/README.zh.md#machine-setup)。
 
@@ -157,13 +157,17 @@ Hyper-V 宿主使用离线、独立的 Ubuntu Server 24.04 LTS amd64 第二代�
 如果宿主网络出口仅监听回环地址，将 [Start-RunnerEgress.ps1](linux-runner/Start-RunnerEgress.ps1) 设为 Windows 启动计划任务的操作。选用可读取 SSH 私钥和已固定主机密钥 known_hosts 文件的维护账号，设置为无论账号是否登录均运行，执行时限为零，失败时重启。通过现场私有清单传入 GuestAddress、IdentityFile、KnownHostsFile、GuestPort 和 HostPort。以计划任务身份生成专用私钥，将对应公钥加入客户机授权列表。仅允许管理员修改任务脚本和 known_hosts。客户机连接自身回环地址上的 GuestPort，客户机重启后隧道自动重连。宿主的网络出口服务也须无人值守启动。
 
 5. 向仓库管理员获取新签发的注册 token。在 runner 用户 shell 设置 RUNNER_VERSION、RUNNER_SHA256、RUNNER_REPOSITORY、RUNNER_NAME 和 RUNNER_LABELS。为正式 runner 注册时，在 RUNNER_LABELS 中加入自定义标签 `dsh-linux-package`。运行 [install-runner.sh](linux-runner/install-runner.sh)，在隐藏输入的提示处输入 token。演练使用隔离仓库或仅选择演练专用标签的测试 workflow；同仓库演练只给 runner 分配演练标签，打包和归档两项任务均须路由到该机。替换原机时先等待旧 runner 空闲、停止服务并退役注册，再注册替代机。验收完成前保留旧磁盘。
-6. 重启客户机，核对 `systemctl --user is-active dsh-actions-runner` 和 GitHub 上注册的名称、标签及在线状态，再从 master 派发 [linux-package.yml](../../../.github/workflows/linux-package.yml)，确认接单。等 master 的 runner 路由校验接受 `linux-x64`，且使用旧提交的每日批次完成 COS 发布后，在 `DESKTOP_PUBLISH_RUNNERS` 中以注册名称为键追加路由，标签为 `dsh-linux-package`，目标为 `linux-x64`，保留其他条目（[机器配置](../publishing/ci/README.zh.md#machine-setup)）。从已批准且支持构建 test/nightly AppImage 的 ref 派发同一 workflow，验证原机留存及归档。分别记录从输入材料就绪到 runner 上线、到首次可用包的耗时。在共享 Windows 宿主上演练时，另约宿主重启窗口验收 Windows 重启后的无人值守启动。
+6. 重启客户机，核对 `systemctl --user is-active dsh-actions-runner` 和 GitHub 上注册的名称、标签及在线状态，再从 master 派发 [linux-package.yml](../../../.github/workflows/linux-package.yml)，勾选 `runner_check_only` 确认接单。等 master 的 runner 路由校验接受 `linux-x64`，且使用旧提交的每日批次完成 COS 发布后，在 `DESKTOP_PUBLISH_RUNNERS` 中以注册名称为键追加路由，标签为 `dsh-linux-package`，目标为 `linux-x64`，保留其他条目（[机器配置](../publishing/ci/README.zh.md#machine-setup)）。从已批准且支持构建 test/nightly AppImage 的 ref 派发同一 workflow，验证原机留存及归档。分别记录从输入材料就绪到 runner 上线、到首次可用包的耗时。在共享 Windows 宿主上演练时，另约宿主重启窗口验收 Windows 重启后的无人值守启动。
 
 <a id="macos-actions"></a>
 
 ## macOS 自托管打包
 
-[Apple Silicon 工作流](../../../.github/workflows/macos-package.yml)与 [Intel 工作流](../../../.github/workflows/macos-intel-package.yml)在带有 `dsh-mac-package-trial` 标签的 Apple Silicon runner 上分别生成 arm64 和 x64 安装包，两者共用一个并发组。Intel 工作流在安装依赖前检查 Rosetta 能否执行；所选源码必须包含按目标架构校验的 macOS CI 适配脚本。两者均选择 `test` 或 `production`，并复用现有签名、公证和打包运行时检查。所选源码的 dsh 随附 Computer Use 组合包时，两者都在配置检查之后用 `scripts/cua-helper/package.ts` 和 `stage.ts` 构建、公证并放入两种架构的 helper，与 npm 发布的步骤相同；`skip_notarization` 不会跳过 helper 的公证。源码早于 helper 打包支持时只输出警告，该安装包中的 Computer Use 无法准备 helper。DMG、更新 ZIP、元数据 ZIP 和诊断日志可独立下载，保留 14 天，不发布 release。三个安装包相关产物共用前缀 `macos-<arch>-<mode>-<version>-<run_id>-<package_run_attempt>`（`arch` 为 `arm64` 或 `x64`），分别追加 `.dmg`、`-update.zip` 或 `-metadata.zip`。安装时只需下载 DMG。DMG 和更新 ZIP 的字节与原件一致，下载名包含原构建身份，不再套额外 ZIP，不保留下载副本的本地修改时间。元数据 ZIP 包含未修改的 manifest，以及当前模式生成的 blockmap、更新 YAML 和发布记录；manifest 中的名称指向原始留存文件。COS 发布和 rollout 继续使用打包机器上的这些原始文件。操作人员须验收完整 Actions 运行及目标架构上的安装，才能确认可交付。`compression_level` 下拉选项默认为 `3`，也可选择 `7`；本次运行以该选项覆盖机器预设，只影响 ZIP 和自动升级下载，不影响 DMG。
+[Apple Silicon 工作流](../../../.github/workflows/macos-package.yml)与 [Intel 工作流](../../../.github/workflows/macos-intel-package.yml)在带有 `dsh-mac-package-trial` 标签的 Apple Silicon runner 上分别生成 arm64 和 x64 安装包，两者共用一个并发组。Intel 工作流在安装依赖前检查 Rosetta 能否执行；所选源码必须包含按目标架构校验的 macOS CI 适配脚本。两者均选择 `test` 或 `production`，并复用现有签名、公证和打包运行时检查。
+
+所选源码包含 Computer Use 时，两个工作流在配置检查后通过 `CUA_DESKTOP_ARCH` 把安装包的目标架构传给 `scripts/cua-helper/package.ts` 和 `stage.ts`。脚本只构建、签名、公证并放入目标架构的 helper。即使勾选 `skip_notarization`，helper 仍会公证。npm 发布时不设置 `CUA_DESKTOP_ARCH`，发布包必须包含两种架构的 helper。源码早于 helper 打包支持时只输出警告，该安装包中的 Computer Use 无法准备 helper。
+
+DMG、更新 ZIP、元数据 ZIP 和诊断日志可独立下载，保留 14 天，不发布 release。三个安装包相关产物共用前缀 `macos-<arch>-<mode>-<version>-<run_id>-<package_run_attempt>`（`arch` 为 `arm64` 或 `x64`），分别追加 `.dmg`、`-update.zip` 或 `-metadata.zip`。安装时只需下载 DMG。DMG 和更新 ZIP 的字节与原件一致，下载名包含原构建身份，不再套额外 ZIP，不保留下载副本的本地修改时间。元数据 ZIP 包含未修改的 manifest，以及当前模式生成的 blockmap、更新 YAML 和发布记录；manifest 中的名称指向原始留存文件。COS 发布和 rollout 继续使用打包机器上的这些原始文件。操作人员须验收完整 Actions 运行及目标架构上的安装，才能确认可交付。`compression_level` 下拉选项默认为 `3`，也可选择 `7`；本次运行以该选项覆盖机器预设，只影响 ZIP 和自动升级下载，不影响 DMG。
 
 两个 macOS 工作流都要求仓库变量 `DESKTOP_PUBLISH_RUNNERS`，包括 test 和未公证模式。独立 `upload-artifact` job 的安装包名称保留原构建 attempt。准备成功后优先上传 DMG；除非 job 被取消，单个上传失败不会跳过其他上传。打包成功但归档失败时，仅重跑该 job，以相同名称覆盖产物。参见[原机器路由与恢复](../publishing/ci/README.zh.md#recovery-and-records)。
 
@@ -288,7 +292,9 @@ Desktop 在本地打包工作区包，并通过目标捆绑的 Node 和 pnpm 安
 
 [Electron 外壳文件清单](../scripts/electron-builder-config.mjs)从单独收集的 `resources/app.asar/node_modules` 依赖中排除已识别的 JavaScript/CSS/TypeScript source map 和 TypeScript 构建缓存。这些排除规则保留运行时代码、原生模块、WASM、数据文件（包括普通 `.map` 资源）、许可证和 notices；[外壳归档测试](../tests/shell-file-selection.spec.ts)检查保留文件的字节和排除项。
 
-[Office 转换提供方](../../../packages/document/office-kit/README.zh.md)是 web-app 挂载的 Host 服务，因此所有加载 web-app 的应用（包括 `dsh web` 和 Desktop）都提供它以及 [Office 工具](../../../packages/document/tool-document/README.zh.md)。该提供方[自行解析 Kit 的引擎](../../../packages/document/office-kit/README.zh.md#understand-the-implementation)，包括把原生引擎清单映射到解包后的实体目录。Desktop 打包只负责携带和解包引擎：携带目标声明的原生引擎；目标引擎未声明或缺失时，准备阶段在打包前拒绝。完整的 Office 依赖（包括 JavaScript 库以及所选引擎的可执行文件、数据、许可证和声明）解包到 `resources/app.asar.unpacked/dsh/node_modules/` 下。Desktop 壳在 [main.ts](../src/main.ts) 中把主运行时位置传给 Host，由 Host 设为 `DSH_PRIMARY_RUNTIME`；两者都不传 Kit 位置。所有加载 web-app 的应用都提供 Office 技能，Desktop 从 `resources/app.asar` 内的技能包读取它们；只有 Desktop 挂载内置 Python 环境（`workspace-dependencies`）。在 macOS 上，原生 helper 获得 [LibreOffice UNO 桥](https://github.com/LibreOffice/core/blob/master/sysui/desktop/macosx/hardened_runtime.xcent.in)所需的 JIT 权限。`@deepseek-ai/dsh-cua-macos/native/bin` 下的 Computer Use helper 应用也整体解包到 `resources/app.asar.unpacked/dsh/node_modules/` 下，提供方打开该副本。
+[Office 转换提供方](../../../packages/document/office-kit/README.zh.md)是 web-app 挂载的 Host 服务，因此所有加载 web-app 的应用（包括 `dsh web` 和 Desktop）都提供它以及 [Office 工具](../../../packages/document/tool-document/README.zh.md)。该提供方[自行解析 Kit 的引擎](../../../packages/document/office-kit/README.zh.md#understand-the-implementation)，包括把原生引擎清单映射到解包后的实体目录。Desktop 打包只负责携带和解包引擎：携带目标声明的原生引擎；目标引擎未声明或缺失时，准备阶段在打包前拒绝。完整的 Office 依赖（包括 JavaScript 库以及所选引擎的可执行文件、数据、许可证和声明）解包到 `resources/app.asar.unpacked/dsh/node_modules/` 下。Desktop 壳在 [main.ts](../src/main.ts) 中把主运行时位置传给 Host，由 Host 设为 `DSH_PRIMARY_RUNTIME`；两者都不传 Kit 位置。所有加载 web-app 的应用都提供 Office 技能，Desktop 从 `resources/app.asar` 内的技能包读取它们；只有 Desktop 挂载内置 Python 环境（`workspace-dependencies`）。在 macOS 上，原生 helper 获得 [LibreOffice UNO 桥](https://github.com/LibreOffice/core/blob/master/sysui/desktop/macosx/hardened_runtime.xcent.in)所需的 JIT 权限。
+
+即使本地提供方包里有两种架构的 helper，Desktop 也只复制目标架构的 `@deepseek-ai/dsh-cua-macos/native/bin/darwin-<arch>` 目录。签名构建会在签署运行时之前校验目标目录中的 `current.json` 和应用摘要。提供方从 `resources/app.asar.unpacked/dsh/node_modules/` 下打开完整的 helper 应用。
 
 Desktop 在 macOS 和 Windows 上将 `frame-forwarding.node` 及其构建记录随共享纹理模块一同打包。帧转发插件按需加载预装接收器，通过 Plugin Manager 安装时也无需原生构建。
 

@@ -72,6 +72,18 @@
         fallbackMaxBytes: 40
         maxTitleBytes: 80
 
+    - id: auxiliary-model
+      name: '@deepseek-ai/dsh-auxiliary-model'
+
+    - id: auxiliary-model-session-title
+      name: '@deepseek-ai/dsh-auxiliary-model/slot'
+    - id: auxiliary-model-timeline-report
+      name: '@deepseek-ai/dsh-auxiliary-model/slot'
+    - id: auxiliary-model-translation
+      name: '@deepseek-ai/dsh-auxiliary-model/slot'
+    - id: auxiliary-model-auto-review
+      name: '@deepseek-ai/dsh-auxiliary-model/slot'
+
     - id: session-title-llm
       name: '@deepseek-ai/dsh-session-title-first-prompt-llm'
       config:
@@ -435,14 +447,6 @@
 
     - id: ptc-runtime
       name: '@deepseek-ai/dsh-ptc-runtime-node'
-
-    - id: workflow-ptc
-      name: '@deepseek-ai/dsh-workflow-ptc'
-      config:
-        provider: spawn
-
-    - id: tool-workflow
-      name: '@deepseek-ai/dsh-tool-workflow'
 
     - id: timeout-policy
       name: '@deepseek-ai/dsh-tool-call-timeout-policy'

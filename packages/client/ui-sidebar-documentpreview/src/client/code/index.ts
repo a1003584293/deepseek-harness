@@ -1,4 +1,4 @@
-/** Code preview metadata and body registered through the public document extension points. */
+/** Code preview metadata and document body registered through the public document extension points. */
 import type { Context } from '@deepseek-ai/cordis'
 import { CODE_HIGHLIGHT_EXTENSIONS } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type {} from '../index.ts'
@@ -8,7 +8,10 @@ import { en, ja, es, fr, de, ru, pt, zh } from './locales.ts'
 const ID = '@deepseek-ai/dsh-client-ui-sidebar-documentpreview/code'
 const NS = 'sidebarCodePreview'
 
-/** @param ctx - owning plugin context. Register localized metadata and the matching keyed document body. */
+/**
+ * Register localized code renderer metadata and the matching keyed document body.
+ * @param ctx - owning plugin context.
+ */
 export function apply(ctx: Context): void {
   ctx.effect(() => ctx.locale.register(NS, { zh, en, ja, es, fr, de, ru, pt }))
   const t = ctx.locale.bind(NS)
@@ -25,7 +28,6 @@ export function apply(ctx: Context): void {
     {
       name: 'sidebar.right.tab.document',
       key: ID,
-      locale: NS,
       // Reported through the optional right-Sidebar face: a preview still
       // renders when the dock is absent from this composition.
       inject: (): CodeBodyInjected => ({

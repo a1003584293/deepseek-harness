@@ -167,8 +167,8 @@ async function bench(access: 'fake' | 'static' = 'fake') {
   const directoryPicker = { pick: pickDirectory }
   const deleteSession = vi.fn(async (_request: { sessionId: SessionId }) => ({ ok: true as const, value: undefined }))
   Object.assign(new TestRemote(ctx), { directoryPicker, session: { delete: deleteSession } })
-  ctx.provide('remote.directoryPicker', directoryPicker as never)
-  ctx.provide('remote.session', { delete: deleteSession } as never)
+  ctx.provide('remote:directoryPicker', directoryPicker as never)
+  ctx.provide('remote:session', { delete: deleteSession } as never)
   const locale = new LocaleRuntime(ctx)
   // These specs assert the shipped Chinese copy. There is no jsdom `window`
   // in this lane, so browser-language detection never runs and the locale
@@ -248,8 +248,8 @@ const settled = (): Promise<void> => new Promise((resolve) => { setTimeout(resol
 describe('ui-workspace apply', () => {
   it('declares the services it drives', () => {
     expect(inject).toEqual(['contextMenus',
-      'slots', 'sessions', 'workspaces', 'locale', 'remote', 'remote.directoryPicker', 'remote.session', 'layout',
-      'shortcuts', 'remoteAccess', 'uiSession', 'uiSession.sessionStatus',
+      'slots', 'sessions', 'workspaces', 'locale', 'remote', 'remote:directoryPicker', 'remote:session', 'layout',
+      'shortcuts', 'remoteAccess', 'uiSession', 'uiSession:sessionStatus',
     ])
   })
 

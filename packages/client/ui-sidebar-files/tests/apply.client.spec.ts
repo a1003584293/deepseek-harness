@@ -112,8 +112,8 @@ async function boot() {
   ctx.provide('slots', slots as never)
   ctx.provide('locale', locale as never)
   ctx.provide('remote', { workspaceFiles, gitPanel, $host: { home: HOME, isLoopback: true } } as never)
-  ctx.provide('remote.workspaceFiles', workspaceFiles as never)
-  ctx.provide('remote.gitPanel', gitPanel as never)
+  ctx.provide('remote:workspaceFiles', workspaceFiles as never)
+  ctx.provide('remote:gitPanel', gitPanel as never)
   // The account plugin owns balance presentation; the status line only renders it.
   const accountDisplay: { displayName: string | undefined; balanceText: string | undefined } = {
     displayName: 'User', balanceText: '¥2.33',

@@ -96,7 +96,7 @@ interface DesktopOpenFiles {
  * Required browser services: the tab registry, the keyed seat, the Remote
  * carrier and its namespace, and copy.
  */
-export const inject = ['slots', 'locale', 'sessions', 'sidebarRightTabs', 'sidebarRight', 'remote', 'remote.workspaceFiles', 'remote.gitPanel', 'layout', 'theme']
+export const inject = ['slots', 'locale', 'sessions', 'sidebarRightTabs', 'sidebarRight', 'remote', 'remote:workspaceFiles', 'remote:gitPanel', 'layout', 'theme']
 
 /**
  * Client plugin body: register the type, its shortcut, its dictionaries, the

@@ -28,7 +28,6 @@ const randomUuid = vi.mocked(randomUUID)
 declare module '@deepseek-ai/dsh-jobs' {
   interface JobKindMap {
     'test-task': 'test-task'
-    workflow: 'workflow'
   }
 }
 
@@ -59,6 +58,7 @@ async function stubAgent(ctx: Context, rawId: string, presetScope?: ScopeKey): P
     followup: () => {},
     steer: () => ({ outcome: Promise.resolve({ status: 'rejected' as const }) }),
     inject: () => {},
+    wake: () => {},
     cancel() {},
     runMaintenance: <T>(job: (signal: AbortSignal) => Promise<T>) => job(new AbortController().signal),
     whenIdle() { return Promise.resolve() },
@@ -344,7 +344,6 @@ describe('LocalJobRegistry.start', () => {
     expect(second).toMatch(/^bash-[0-9a-f]{16}$/)
     expect(second).not.toBe(first)
     expect(ctx.jobs.start(producer({ kind: 'test-task' }).spec)).toMatch(/^test-task-[0-9a-f]{16}$/)
-    expect(ctx.jobs.start(producer({ kind: 'workflow' }).spec)).toMatch(/^workflow-[0-9a-f]{16}$/)
   })
 
   it('retries a short UUID collision without replacing a live job', async () => {

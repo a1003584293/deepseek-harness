@@ -45,6 +45,8 @@ import type {
   SessionPromptValue,
   SessionRenameRequest,
   SessionRenameValue,
+  SessionResumeQueueRequest,
+  SessionResumeQueueValue,
   SessionSearchRequest,
   SessionSearchValue,
   SessionSelectModelRequest,
@@ -343,7 +345,7 @@ export class SessionController extends TypertRemoteService {
       )
     }
     const persistence = this.ctx.get('sessionPersistence')
-    if (persistence?.remove === undefined) {
+    if (persistence === undefined || !persistence.capabilities().delete) {
       throw new RemoteError(
         'session/delete-unsupported',
         'the mounted session persistence backend cannot delete stored sessions',
@@ -357,11 +359,24 @@ export class SessionController extends TypertRemoteService {
       await workspace.unarchiveSession(request.sessionId).catch(() => undefined)
       await workspace.unpinSession(request.sessionId).catch(() => undefined)
     }
-    const deleted = await persistence.remove(request.sessionId)
-    if (deleted) await this.ctx.get('sessionProjectionCache')?.forget(request.sessionId)
-    // Drop the row from live client lists without waiting for the next scan.
-    if (deleted) this.ctx.emit('api-session/removed', request.sessionId)
-    return { deleted }
+    try {
+      const reservation = await persistence.reserveDeletion(request.sessionId)
+      try {
+        const deleted = (await persistence.stat(request.sessionId)) !== undefined
+        await reservation.delete()
+        if (deleted) await this.ctx.get('sessionProjectionCache')?.forget(request.sessionId)
+        // Drop the row from live client lists without waiting for the next scan.
+        if (deleted) this.ctx.emit('api-session/removed', request.sessionId)
+        return { deleted }
+      } finally {
+        await reservation.release()
+      }
+    } catch (error: unknown) {
+      if (error instanceof Error && error.name === 'SessionAlreadyOwnedError') {
+        throw new RemoteError('session/writer-held', error.message, { sessionId: request.sessionId })
+      }
+      throw error
+    }
   }
 
   /**
@@ -385,6 +400,16 @@ export class SessionController extends TypertRemoteService {
   }
 
   /**
+   * Wake an idle Agent to consume its already-pending inbox in original order, resuming a cold Agent first.
+   * @param request - target Session.
+   * @returns acknowledgement that queue resumption was admitted.
+   */
+  @Remote('resumeQueue')
+  resumeQueue(request: SessionResumeQueueRequest): Promise<SessionResumeQueueValue> {
+    return this.commands.resumeQueue(request)
+  }
+
+  /**
    * Cancel one active Agent turn without dropping its pending inbox.
    * @param request - Session whose active Agent turn is cancelled.
    * @returns acknowledgement that cancellation was requested.
@@ -392,18 +417,6 @@ export class SessionController extends TypertRemoteService {
   @Remote('cancel')
   cancel(request: SessionCancelRequest): SessionCancelValue {
     return this.commands.cancel(request)
-  }
-
-  /**
-   * Read one cold-safe, message-aligned Session history page.
-   * @deprecated Use `events`; this entry point remains for existing Web callers.
-   * @param request - durable address, optional fixed cut, backward cursor, and page budget.
-   * @param signal - cancellation for persistence reads.
-   * @returns one chronological page with its inclusive cursor; an omitted `throughSeq` selects the observed log end.
-   */
-  @Remote('page')
-  page(request: SessionPageRequest, signal: AbortSignal): Promise<SessionEventsPage> {
-    return this.historyController.events(request, signal)
   }
 
   /**

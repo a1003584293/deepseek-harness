@@ -31,16 +31,16 @@ changes:
     after: "69866fc9bdf5b5c83caba56aa944dc7c54e14414d5773ff8f3c9e535a353eedd"
     decision: same-version
   - root: "event:assistant/attempt"
-    previous: "2026-09-16-session-format-v4"
-    after: "eed2d8e9f529bddaf645a9618f7b184af2f94cc99925f87e139c67a7b864a959"
+    previous: "2026-12-21-response-identifiers"
+    after: "a8c7bc1c6a22daeb19eb8594ce4cb7142a22e388ed2c023faed833d001fe1654"
     decision: same-version
   - root: "event:assistant/message"
-    previous: "2026-09-16-session-format-v4"
-    after: "d5c8a4706487a06002097888f147248bd042a92f9d30244424e31ad1ed32e660"
+    previous: "2026-12-21-response-identifiers"
+    after: "1bb55979213a464c14801ab60e0876611bbd4595196ab0abaf25f3c6ad6f66d0"
     decision: same-version
   - root: "event:compaction/summary"
-    previous: "2026-09-16-session-format-v4"
-    after: "966765d85cf86e4ed360faa3f4355668e663a5e51740074fd55c563fa60aa610"
+    previous: "2026-12-13-compaction-summary-request-omissions"
+    after: "1ef7b2eb39571cc3af922c9d29cff743d6a03e56ce7a6c9c3f39532e527394fc"
     decision: same-version
   - root: "event:developer/message"
     previous: "2026-11-25-latest-reminder-source"
