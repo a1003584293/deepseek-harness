@@ -9,7 +9,7 @@ import { act, cleanup, fireEvent, render } from '@testing-library/react'
 import { AppFrame } from '../src/client/AppFrame.tsx'
 import type { AppFrameProps } from '../src/client/AppFrame.tsx'
 import type { MainPanelId, RightbarOwnerProps, SidebarOwnerProps } from '../src/client/index.ts'
-import { createLayoutStore } from '../src/client/stores.ts'
+import { createLayoutStore, LAYOUT_WIDTHS_STORAGE_KEY } from '../src/client/stores.ts'
 import type { WorkspaceSnapshot } from '@deepseek-ai/dsh-api-workspace-controller/client'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
 
@@ -65,9 +65,9 @@ function resize(width: number): void {
   })
 }
 
-function mountFrame(windowWidth = frameWidth, content?: AppFrameProps['renderSlot']) {
+function mountFrame(windowWidth = frameWidth, content?: AppFrameProps['renderSlot'], saved?: unknown) {
   vi.stubGlobal('innerWidth', windowWidth)
-  const instance = createLayoutStore().create()
+  const instance = createLayoutStore(saved).create()
   const slotCalls: { key: string; props: object; options: RenderOpts | undefined }[] = []
   const renderSlot: AppFrameProps['renderSlot'] = (key, owner, options) => {
     slotCalls.push({ key, props: owner, options })
@@ -220,16 +220,18 @@ describe('AppFrame', () => {
 
   it('keeps an explicitly opened desktop sidebar on mount', () => {
     vi.stubGlobal('dshDesktop', {})
-    localStorage.setItem('dsh.layout.sidebar', '280')
-    const { frame, sidebarOwner } = mountFrame()
+    const saved = { sidebar: 280, rightbar: null }
+    localStorage.setItem(LAYOUT_WIDTHS_STORAGE_KEY, JSON.stringify(saved))
+    const { frame, sidebarOwner } = mountFrame(frameWidth, undefined, saved)
     expect(sidebarOwner().collapsed).toBe(false)
     expect(tracks(frame)).toEqual([280, 0])
   })
 
   it('keeps an explicitly closed desktop sidebar on mount', () => {
     vi.stubGlobal('dshDesktop', {})
-    localStorage.setItem('dsh.layout.sidebar', '0')
-    const { sidebarOwner } = mountFrame()
+    const saved = { sidebar: 0, rightbar: null }
+    localStorage.setItem(LAYOUT_WIDTHS_STORAGE_KEY, JSON.stringify(saved))
+    const { sidebarOwner } = mountFrame(frameWidth, undefined, saved)
     expect(sidebarOwner().collapsed).toBe(true)
   })
 
@@ -237,7 +239,7 @@ describe('AppFrame', () => {
     vi.stubGlobal('dshDesktop', {})
     const { sidebarOwner } = mountFrame()
     expect(sidebarOwner().collapsed).toBe(true)
-    expect(localStorage.getItem('dsh.layout.sidebar')).toBe('0')
+    expect(localStorage.getItem(LAYOUT_WIDTHS_STORAGE_KEY)).toBeNull()
   })
 
   it('follows the selected durable Session title', () => {

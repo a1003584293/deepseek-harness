@@ -10,50 +10,23 @@ import {
   SIDEBAR_AUTO_COLLAPSE, SIDEBAR_DEFAULT, SIDEBAR_DRAWER_BREAKPOINT, SIDEBAR_MAX, SIDEBAR_MIN,
 } from './columns.ts'
 
-/** One frame-wide preference: the wide sidebar's width, with 0 meaning closed. */
-const SIDEBAR_PREFERENCE_KEY = 'dsh.layout.sidebar'
-
-function readSidebarPreference(): number {
-  if (typeof localStorage === 'undefined') return SIDEBAR_DEFAULT
-  try {
-    const raw = localStorage.getItem(SIDEBAR_PREFERENCE_KEY)
-    if (raw === null) return SIDEBAR_DEFAULT
-    const value = Number(raw)
-    if (!Number.isFinite(value)) return SIDEBAR_DEFAULT
-    return value === 0 ? 0 : clampWidth(value, SIDEBAR_MIN, SIDEBAR_MAX)
-  } catch (error: unknown) {
-    console.warn('layout sidebar preference could not be read:', error)
-    return SIDEBAR_DEFAULT
-  }
-}
+/** localStorage key of the saved sidebar and right panel widths. */
+export const LAYOUT_WIDTHS_STORAGE_KEY = 'dsh.layout.widths'
 
 /**
- * Whether this profile has an explicit sidebar open/closed choice. The desktop
- * compact-start default applies only before such a choice exists.
- * @returns true when the persisted preference key is present.
+ * Whether this profile has saved layout widths. The desktop compact-start
+ * default applies only before such a stored choice exists.
+ * @returns true when the persisted widths entry is present.
  */
 export function hasStoredSidebarPreference(): boolean {
   if (typeof localStorage === 'undefined') return false
   try {
-    return localStorage.getItem(SIDEBAR_PREFERENCE_KEY) !== null
-      || localStorage.getItem(LAYOUT_WIDTHS_STORAGE_KEY) !== null
+    return localStorage.getItem(LAYOUT_WIDTHS_STORAGE_KEY) !== null
   } catch (error: unknown) {
-    console.warn('layout sidebar preference could not be read:', error)
+    console.warn('layout width preference could not be read:', error)
     return false
   }
 }
-
-function rememberSidebarPreference(px: number): void {
-  if (typeof localStorage === 'undefined') return
-  try {
-    localStorage.setItem(SIDEBAR_PREFERENCE_KEY, String(px))
-  } catch (error: unknown) {
-    console.warn('layout sidebar preference could not be saved:', error)
-  }
-}
-
-/** localStorage key of the saved sidebar and right panel widths. */
-export const LAYOUT_WIDTHS_STORAGE_KEY = 'dsh.layout.widths'
 
 /**
  * Layout preferences. Only the sidebar and right panel widths survive a
@@ -132,17 +105,16 @@ function savedWidth(saved: unknown, key: keyof LayoutWidths): number | undefined
 }
 
 /**
- * Restore saved widths into their drag ranges. A missing sidebar width falls
- * back to the legacy sidebar preference; an invalid member keeps its default.
- * A saved closed sidebar (0) stays closed. The right panel's 70% ceiling
- * applies against the frame at render time.
+ * Restore saved widths into their drag ranges. A missing or invalid member
+ * keeps its default; a saved closed sidebar (0) stays closed. The right
+ * panel's 70% ceiling applies against the frame at render time.
  */
 function restoreWidths(saved: unknown): LayoutWidths {
   const sidebar = savedWidth(saved, 'sidebar')
   const rightbar = savedWidth(saved, 'rightbar')
   return {
-    sidebar: sidebar === undefined
-      ? readSidebarPreference()
+    sidebar: sidebar === undefined || sidebar < 0
+      ? SIDEBAR_DEFAULT
       : sidebar === 0 ? 0 : clampWidth(sidebar, SIDEBAR_MIN, SIDEBAR_MAX),
     rightbar: rightbar === undefined ? null : Math.max(RIGHTBAR_MIN, Math.round(rightbar)),
   }
@@ -193,10 +165,7 @@ export function createLayoutStore(saved?: unknown): EngineStoreHandle<LayoutStat
       toggleSidebar: (d) => {
         d.layoutInfo.rightbarInstant = false
         if (d.layoutInfo.viewportWidth < SIDEBAR_AUTO_COLLAPSE) d.layoutInfo.narrowExpanded = !d.layoutInfo.narrowExpanded
-        else {
-          d.layoutInfo.sidebar = d.layoutInfo.sidebar === 0 ? SIDEBAR_DEFAULT : 0
-          rememberSidebarPreference(d.layoutInfo.sidebar)
-        }
+        else d.layoutInfo.sidebar = d.layoutInfo.sidebar === 0 ? SIDEBAR_DEFAULT : 0
       },
       // Crossing the breakpoint in either direction drops the override: the
       // narrow default is auto-collapsed, the wide state is the preference.

@@ -5,7 +5,7 @@ import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
 import { createLayoutStore, saveLayoutWidths } from '../src/client/stores.ts'
 import type { MainPanelId } from '../src/client/service.ts'
 
-beforeEach(() => { localStorage.clear(); vi.stubGlobal('innerWidth', 1920) })
+beforeEach(() => { vi.stubGlobal('innerWidth', 1920) })
 afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks() })
 
 describe('createLayoutStore', () => {
@@ -26,18 +26,15 @@ describe('createLayoutStore', () => {
     })
   })
 
-  it('persists the sidebar open and closed states across stores', () => {
-    const first = createLayoutStore().create()
-    first.actions.toggleSidebar()
-    expect(createLayoutStore().create().store.getSnapshot().layoutInfo.sidebar).toBe(0)
-    first.actions.toggleSidebar()
-    expect(createLayoutStore().create().store.getSnapshot().layoutInfo.sidebar).toBe(280)
-  })
-
-  it('does not persist the right panel preference', () => {
-    const first = createLayoutStore().create()
-    first.actions.openRightbar(true, false)
-    expect(createLayoutStore().create().store.getSnapshot().layoutInfo.rightbar).toBeNull()
+  it('creates independent instances without browser persistence', () => {
+    const write = vi.spyOn(Storage.prototype, 'setItem')
+    const a = createLayoutStore().create()
+    const b = createLayoutStore().create()
+    a.actions.setSidebar(400)
+    a.actions.openRightbar(true, false)
+    expect(b.store.getSnapshot().layoutInfo.sidebar).toBe(280)
+    expect(b.store.getSnapshot().layoutInfo.rightbar).toBeNull()
+    expect(write).not.toHaveBeenCalled()
   })
 
   it('clamps the sidebar to 264–420px', () => {
@@ -97,9 +94,9 @@ describe('saved widths', () => {
     expect(restored({ sidebar: 9999, rightbar: 2400.4 })).toEqual({ sidebar: 420, rightbar: 2400 })
   })
 
-  it('keeps a saved closed sidebar closed, clamping other out-of-range widths', () => {
+  it('keeps a saved closed sidebar closed and treats other invalid widths as defaults', () => {
     expect(restored({ sidebar: 0, rightbar: 640 })).toEqual({ sidebar: 0, rightbar: 640 })
-    expect(restored({ sidebar: -40, rightbar: 640 })).toEqual({ sidebar: 264, rightbar: 640 })
+    expect(restored({ sidebar: -40, rightbar: 640 })).toEqual({ sidebar: 280, rightbar: 640 })
   })
 
   it.each([
