@@ -31,12 +31,12 @@ changes:
     after: "69866fc9bdf5b5c83caba56aa944dc7c54e14414d5773ff8f3c9e535a353eedd"
     decision: same-version
   - root: "event:assistant/attempt"
-    previous: "2026-12-21-response-identifiers"
-    after: "a8c7bc1c6a22daeb19eb8594ce4cb7142a22e388ed2c023faed833d001fe1654"
+    previous: "2026-12-23-max-tokens-lowered-cap"
+    after: "4fb813c641a031f57d71bcf11e604a20ddbb40c82721ac2b272264fbd37e5f2b"
     decision: same-version
   - root: "event:assistant/message"
-    previous: "2026-12-21-response-identifiers"
-    after: "1bb55979213a464c14801ab60e0876611bbd4595196ab0abaf25f3c6ad6f66d0"
+    previous: "2026-12-23-max-tokens-lowered-cap"
+    after: "656969509c68713a23a68ebaf40dc14dcb96fb5fdace1de4e52004762666f7b6"
     decision: same-version
   - root: "event:compaction/summary"
     previous: "2026-12-13-compaction-summary-request-omissions"
